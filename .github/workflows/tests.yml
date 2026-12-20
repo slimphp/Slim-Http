@@ -26,6 +26,10 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: xdebug
 
+      - name: Allow insecure laminas-diactoros on PHP < 8.2
+        if: matrix.php == '8.0' || matrix.php == '8.1'
+        run: composer config audit.ignore --json '["PKSA-yzqp-9p72-qzk2"]'
+
       - name: Install dependencies with Composer
         uses: ramsey/composer-install@v2
 
