@@ -40,6 +40,6 @@ class ServerRequestTest extends ServerRequestIntegrationTest
         $provider = new LaminasDiactorosPsr17FactoryProvider();
         $decoratedServerRequestFactory = new DecoratedServerRequestFactory($provider->getServerRequestFactory());
 
-        return $decoratedServerRequestFactory->createServerRequest('GET', 'http://foo.com', $_SERVER);
+        return $decoratedServerRequestFactory->createServerRequest('GET', '/', $_SERVER);
     }
 }

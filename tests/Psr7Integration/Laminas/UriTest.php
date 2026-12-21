@@ -20,6 +20,8 @@ use Slim\Tests\Http\Providers\LaminasDiactorosPsr17FactoryProvider;
 use function define;
 use function defined;
 
+use const PHP_VERSION_ID;
+
 class UriTest extends UriIntegrationTest
 {
     // https://datatracker.ietf.org/doc/html/rfc3986#section-3.3
@@ -38,6 +40,18 @@ class UriTest extends UriIntegrationTest
         if (!defined('UPLOADED_FILE_FACTORY')) {
             define('UPLOADED_FILE_FACTORY', UploadedFileFactory::class);
         }
+    }
+
+    /**
+     * @depends testGetPathNormalizesMultipleLeadingSlashesToSingleSlashToPreventXSS
+     */
+    public function testStringRepresentationWithMultipleSlashes(array $test)
+    {
+        if (PHP_VERSION_ID < 80000) {
+            $this->markTestSkipped('laminas-diactoros 2.17, the last release for PHP 7.4, drops the extra slashes.');
+        }
+
+        parent::testStringRepresentationWithMultipleSlashes($test);
     }
 
     public function createUri($uri)
