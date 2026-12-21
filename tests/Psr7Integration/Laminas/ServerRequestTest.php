@@ -22,10 +22,6 @@ use function defined;
 
 class ServerRequestTest extends ServerRequestIntegrationTest
 {
-    protected $skippedTests = [
-        'testUriPreserveHost_NoHost_Host' => 'laminas-diactoros is not compliant.'
-    ];
-
     public static function setUpBeforeClass(): void
     {
         if (!defined('URI_FACTORY')) {
@@ -44,6 +40,6 @@ class ServerRequestTest extends ServerRequestIntegrationTest
         $provider = new LaminasDiactorosPsr17FactoryProvider();
         $decoratedServerRequestFactory = new DecoratedServerRequestFactory($provider->getServerRequestFactory());
 
-        return $decoratedServerRequestFactory->createServerRequest('GET', 'http://foo.com', $_SERVER);
+        return $decoratedServerRequestFactory->createServerRequest('GET', '/', $_SERVER);
     }
 }
