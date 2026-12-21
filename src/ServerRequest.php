@@ -11,12 +11,14 @@ declare(strict_types=1);
 namespace Slim\Http;
 
 use Closure;
+use DOMDocument;
 use Psr\Http\Message\MessageInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\StreamInterface;
 use Psr\Http\Message\UriInterface;
 use RuntimeException;
+use SimpleXMLElement;
 
 use function array_merge;
 use function count;
@@ -31,8 +33,9 @@ use function libxml_use_internal_errors;
 use function parse_str;
 use function preg_split;
 use function property_exists;
-use function simplexml_load_string;
+use function simplexml_import_dom;
 use function strtolower;
+use function trim;
 
 use const LIBXML_VERSION;
 
@@ -61,19 +64,20 @@ class ServerRequest implements ServerRequestInterface
         });
 
         $xmlParserCallable = function (string $input) {
-            $backup = self::disableXmlEntityLoader(true);
-            $backup_errors = libxml_use_internal_errors(true);
-            $result = simplexml_load_string($input);
-
-            self::disableXmlEntityLoader($backup);
-            libxml_clear_errors();
-            libxml_use_internal_errors($backup_errors);
-
-            if ($result === false) {
+            if (trim($input) === '') {
                 return null;
             }
 
-            return $result;
+            $backup = self::disableXmlEntityLoader(true);
+            $backup_errors = libxml_use_internal_errors(true);
+
+            try {
+                return self::parseXml($input);
+            } finally {
+                self::disableXmlEntityLoader($backup);
+                libxml_clear_errors();
+                libxml_use_internal_errors($backup_errors);
+            }
         };
 
         $this->registerMediaTypeParser('application/xml', $xmlParserCallable);
@@ -766,6 +770,20 @@ class ServerRequest implements ServerRequestInterface
     public function isXhr(): bool
     {
         return $this->serverRequest->getHeaderLine('X-Requested-With') === 'XMLHttpRequest';
+    }
+
+    private static function parseXml(string $input): ?SimpleXMLElement
+    {
+        $document = new DOMDocument();
+        if (!$document->loadXML($input)) {
+            return null;
+        }
+
+        if ($document->doctype !== null && $document->doctype->entities->length > 0) {
+            return null;
+        }
+
+        return simplexml_import_dom($document);
     }
 
     private static function disableXmlEntityLoader(bool $disable): bool

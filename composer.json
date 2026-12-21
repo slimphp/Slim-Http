@@ -70,6 +70,9 @@
         "phpcs": "phpcs",
         "phpstan": "phpstan --memory-limit=-1"
     },
+    "suggest": {
+        "ext-dom": "Needed to parse XML bodies in ServerRequest::getParsedBody()"
+    },
     "config": {
         "sort-packages": true
     }
