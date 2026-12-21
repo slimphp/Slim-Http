@@ -26,6 +26,9 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: xdebug
 
+      - name: Allow insecure laminas-diactoros 2.x
+        run: composer config audit.ignore --json '["PKSA-yzqp-9p72-qzk2", "PKSA-yg4s-vh6g-jnyh"]'
+
       - name: Install dependencies with Composer
         uses: ramsey/composer-install@v2
 
@@ -41,7 +44,7 @@ jobs:
         run: vendor/bin/phpunit --coverage-clover clover.xml
 
       - name: Upload coverage results to Coveralls
-        if: matrix.analysis
+        if: matrix.analysis && github.repository == 'slimphp/Slim-Http'
         env:
           COVERALLS_REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
